@@ -1,4 +1,4 @@
-# multi-ai-agent
+# Multi-AI-Agent
 
 <img width="1672" height="941" alt="Modern AI Agent Architecture Flowchart" src="https://github.com/user-attachments/assets/b600f1a5-3b27-4e5b-b427-e5ff60656526" />
 
