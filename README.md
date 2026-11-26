@@ -1,11 +1,6 @@
-# Multi AI Agent Refund Workflow
+# Multi AI Agent Workflow
 
 A Java-based multi-agent AI system built with **LangChain4j** that automates customer order lookups and refund evaluations using shared state management (`AgenticScope`) and tool execution.
-
-<img width="1672" height="941" alt="Modern AI Agent Architecture Flowchart" src="https://github.com/user-attachments/assets/b600f1a5-3b27-4e5b-b427-e5ff60656526" />
-
-
-<img width="1672" height="941" alt="LangChain4j Multi-Agent Workflow Diagram" src="https://github.com/user-attachments/assets/76d4aa68-e004-4ff0-b5e0-963300e33f54" />
 
 ## 📖 Overview
 
@@ -19,6 +14,12 @@ This project demonstrates how to orchestrate multiple specialized AI agents in J
 ## 🏗️ Architecture
 
 The system operates in two layers: the core **Agent-Tool Execution Loop** and the **Multi-Agent Orchestration Workflow**.
+
+<img width="1672" height="941" alt="Modern AI Agent Architecture Flowchart" src="https://github.com/user-attachments/assets/b600f1a5-3b27-4e5b-b427-e5ff60656526" />
+
+
+<img width="1672" height="941" alt="LangChain4j Multi-Agent Workflow Diagram" src="https://github.com/user-attachments/assets/76d4aa68-e004-4ff0-b5e0-963300e33f54" />
+
 
 ### 1. Core Agent-Tool Execution Flow
 * **Application & Agent:** Receives the user prompt and passes it to LangChain4j.
