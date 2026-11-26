@@ -43,7 +43,7 @@ All agents communicate and share context through a centralized state container c
 
 ## 🛠️ Tech Stack
 
-* **Language:** Java 17+
+* **Language:** Java 21
 * **AI Framework:** [LangChain4j](https://github.com)
 * **Database:** MySQL (Order data) & Refund Policy DB
 * **Architecture Pattern:** Multi-Agent System with Shared State (`AgenticScope`)
@@ -53,7 +53,7 @@ All agents communicate and share context through a centralized state container c
 ## 🚀 Getting Started
 
 ### Prerequisites
-* JDK 17 or higher
+* JDK 21 or higher
 * Maven or Gradle
 * MySQL Server running locally or remotely
 * An API key for your LLM provider (e.g., OpenAI, Gemini, Ollama)
