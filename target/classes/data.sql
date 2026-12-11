@@ -11,3 +11,10 @@ INSERT IGNORE INTO refund_policy (orderStatus, eligible, message) VALUES
 ('OUT_FOR_DELIVERY', 0, 'Order is out for delivery today. Please refuse delivery or initiate a return once delivered.'),
 ('DELIVERED', 1, 'Eligible for a full refund within 7 days of delivery if the item is unused and in original packaging.'),
 ('CANCELLED', 0, 'This order is already cancelled. Any paid amount has been or is being automatically refunded.');
+
+INSERT IGNORE INTO shipment_tracking (order_id, carrier, tracking_number, current_location, estimated_delivery, shipment_status) VALUES
+('ORD-1001', 'Blue Dart', 'BD-987654321', 'Hyderabad Hub', '2026-12-14', 'IN_TRANSIT'),
+('ORD-1002', 'Delhivery', 'DLV-456789123', 'LB Nagar Dispatch Center', '2026-12-10', 'OUT_FOR_DELIVERY'),
+('ORD-1003', 'DTDC', 'DTDC-112233445', 'Bengaluru Warehouse', '2026-12-16', 'LABEL_CREATED'),
+('ORD-1004', 'Blue Dart', 'BD-556677889', 'Gachibowli, Hyderabad', '2026-12-08', 'DELIVERED'),
+('ORD-1005', 'Ecom Express', 'ECM-998877665', 'Mumbai Fulfillment Center', '2026-12-15', 'CANCELLED');

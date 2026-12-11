@@ -3,6 +3,7 @@ package com.javatechie.controller;
 import com.javatechie.agents.WorkflowSupportAgent;
 import com.javatechie.service.JavaTechieAIAgent;
 import com.javatechie.service.OrderSupportAIAgent;
+import dev.langchain4j.agentic.supervisor.SupervisorAgent;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,16 +17,20 @@ public class AiSupportController {
 
     private OrderSupportAIAgent orderSupportAIAgent;
 
-    private WorkflowSupportAgent workflowSupportAgent;
+//    private WorkflowSupportAgent workflowSupportAgent;
+
+    private final SupervisorAgent supervisorAgent;
 
 
     public AiSupportController(
             JavaTechieAIAgent agent,
             OrderSupportAIAgent orderSupportAIAgent,
-            WorkflowSupportAgent workflowSupportAgent) {
+//            WorkflowSupportAgent workflowSupportAgent,
+            SupervisorAgent supervisorAgent) {
         this.agent = agent;
         this.orderSupportAIAgent = orderSupportAIAgent;
-        this.workflowSupportAgent = workflowSupportAgent;
+//        this.workflowSupportAgent = workflowSupportAgent;
+        this.supervisorAgent = supervisorAgent;
     }
 
     @GetMapping
@@ -43,7 +48,12 @@ public class AiSupportController {
     @GetMapping("/workflow")
     public String workflowSupport(
             @RequestParam String request) {
-        return workflowSupportAgent.handle(request);
+        return "Workflow support not implemented.";
     }
 
+    @GetMapping("/supervisor")
+    public String supervisorSupport(
+            @RequestParam String request) {
+        return supervisorAgent.invoke(request);
+    }
 }

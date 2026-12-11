@@ -1,13 +1,11 @@
 package com.javatechie.config;
 
-import com.javatechie.agents.OrderAgent;
-import com.javatechie.agents.RefundAgent;
-import com.javatechie.agents.ResponseAgent;
-import com.javatechie.agents.WorkflowSupportAgent;
+import com.javatechie.agents.*;
 import com.javatechie.listener.DebugAgentListener;
-import com.javatechie.tool.OrderTools;
-import com.javatechie.tool.RefundTool;
+import com.javatechie.tool.*;
 import dev.langchain4j.agentic.AgenticServices;
+import dev.langchain4j.agentic.supervisor.SupervisorAgent;
+import dev.langchain4j.agentic.supervisor.SupervisorResponseStrategy;
 import dev.langchain4j.model.chat.ChatModel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
