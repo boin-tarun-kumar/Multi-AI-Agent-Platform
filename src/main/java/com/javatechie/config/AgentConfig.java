@@ -53,15 +53,47 @@ public class AgentConfig {
     }
 
     @Bean
-    public WorkflowSupportAgent workflowSupportAgent(OrderAgent orderAgent,
-                                                     RefundAgent refundAgent,
-                                                     ResponseAgent responseAgent) {
-        return AgenticServices
-                .sequenceBuilder(WorkflowSupportAgent.class)
-                .subAgents(orderAgent, refundAgent, responseAgent)
-                .outputKey("finalResponse")
-                .listener(new DebugAgentListener())
-                .build();
+    public ShippingAgent shippingAgent(
+            ChatModel chatModel,
+            ShippingTools shippingTools) {
 
+        return AgenticServices
+                .agentBuilder(ShippingAgent.class)
+                .chatModel(chatModel)
+                .tools(shippingTools)
+                .outputKey("shippingDetails")
+                .build();
+    }
+
+//     @Bean
+//     public WorkflowSupportAgent workflowSupportAgent(OrderAgent orderAgent,
+//                                                      RefundAgent refundAgent,
+//                                                      ResponseAgent responseAgent) {
+//         return AgenticServices
+//                 .sequenceBuilder(WorkflowSupportAgent.class)
+//                 .subAgents(orderAgent, refundAgent, responseAgent)
+//                 .outputKey("finalResponse")
+//                 .listener(new DebugAgentListener())
+//                 .build();
+
+//     }
+
+    @Bean
+    public SupervisorAgent superVisorAgent(
+            ChatModel chatModel,
+            OrderAgent orderAgent,
+            RefundAgent refundAgent,
+            ResponseAgent responseAgent,
+            ShippingAgent shippingAgent) {
+
+        return AgenticServices
+                .supervisorBuilder()
+                .chatModel(chatModel)
+                .subAgents(orderAgent,
+                        refundAgent,
+                        responseAgent,
+                        shippingAgent)
+                .responseStrategy(SupervisorResponseStrategy.LAST)
+                .build();
     }
 }

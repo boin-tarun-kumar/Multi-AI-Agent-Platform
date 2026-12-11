@@ -26,7 +26,11 @@ public interface RefundAgent {
             """)
     @Agent(
             outputKey = "refundDecision",
-            description = "Checks refund eligibility"
+            description = """
+                    Use this agent when the user asks
+                    whether an order is eligible for refund.
+                    This agent requires orderDetails first.
+                    """
     )
     String checkRefund(@V("request") String request, @V("orderDetails") String orderDetails);
 

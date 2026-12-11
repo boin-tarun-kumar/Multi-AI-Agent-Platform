@@ -20,7 +20,11 @@ public interface OrderAgent {
             """)
     @Agent(
             outputKey = "orderDetails",
-            description = "Fetches current order details"
+            description = """
+                    Use this agent when the user wants
+                    order status, product information,
+                    delivery information or order details.
+                    """
     )
     String checkOrder(@V("request") String request);
 }

@@ -7,30 +7,37 @@ import dev.langchain4j.service.V;
 public interface ResponseAgent {
 
     @UserMessage("""
-            Original customer request:
+        Original customer request:
+        {{request}}
 
-            {{request}}
+        Order details:
+        {{orderDetails}}
 
-            Order details:
+        Shipping details:
+        {{shippingDetails}}
 
-            {{orderDetails}}
+        Refund decision:
+        {{refundDecision}}
 
-            Refund decision:
+        Answer the exact user question.
 
-            {{refundDecision}}
-
-            Create a short, clear and helpful
-            response for the customer.
-
-            Do not invent any information.
-            """)
+        Important:
+        - Include every detail explicitly requested by the user.
+        - If the user asks for a tracking number, include the tracking number.
+        - If information is not available, do not invent it.
+        - Do not mention refund information unless the user asked about refunds.
+        """)
     @Agent(
             outputKey = "finalResponse",
-            description = "Creates final customer response"
+            description = """
+            Creates the final customer response using available
+            order, shipping and refund information.
+            """
     )
     String createResponse(
             @V("request") String request,
             @V("orderDetails") String orderDetails,
+            @V("shippingDetails") String shippingDetails,
             @V("refundDecision") String refundDecision
     );
 }
