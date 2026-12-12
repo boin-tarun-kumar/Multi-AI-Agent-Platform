@@ -1,5 +1,7 @@
 package com.javatechie.agents;
 
+import com.javatechie.dto.RefundDecision;
+
 import dev.langchain4j.agentic.Agent;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
@@ -32,7 +34,7 @@ public interface RefundAgent {
                     This agent requires orderDetails first.
                     """
     )
-    String checkRefund(@V("request") String request, @V("orderDetails") String orderDetails);
+    RefundDecision checkRefund(@V("request") String request, @V("orderDetails") String orderDetails);
 
 
 }

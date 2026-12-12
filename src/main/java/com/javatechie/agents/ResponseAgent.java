@@ -1,5 +1,7 @@
 package com.javatechie.agents;
 
+import com.javatechie.dto.RefundDecision;
+
 import dev.langchain4j.agentic.Agent;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
@@ -38,6 +40,6 @@ public interface ResponseAgent {
             @V("request") String request,
             @V("orderDetails") String orderDetails,
             @V("shippingDetails") String shippingDetails,
-            @V("refundDecision") String refundDecision
+            @V("refundDecision") RefundDecision refundDecision
     );
 }
