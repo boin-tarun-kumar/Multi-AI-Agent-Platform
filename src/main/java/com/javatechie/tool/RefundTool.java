@@ -18,7 +18,7 @@ public class RefundTool {
     @Tool("Check whether an order is eligible for a refund based on order status")
     public RefundDecision checkRefundEligibility(String orderStatus) {
         System.out.println("\n>>> REFUND TOOL CALLED -> " + orderStatus);
-        RefundPolicy=refundService.checkEligibility(orderStatus).toString();
+        RefundPolicy policy = refundService.checkEligibility(orderStatus);
         return new RefundDecision(policy.isEligible(), policy.getMessage());
     }
 }

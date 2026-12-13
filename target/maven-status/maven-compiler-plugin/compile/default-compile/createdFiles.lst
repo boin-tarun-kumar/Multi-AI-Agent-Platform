@@ -8,6 +8,7 @@ com/javatechie/model/RefundPolicy.class
 com/javatechie/tool/OrderTools.class
 com/javatechie/tool/ShippingTools.class
 com/javatechie/agents/OrderAgent.class
+com/javatechie/dto/RefundDecision.class
 com/javatechie/listener/DebugAgentListener.class
 com/javatechie/agents/RefundAgent.class
 com/javatechie/service/JavaTechieAIAgent.class

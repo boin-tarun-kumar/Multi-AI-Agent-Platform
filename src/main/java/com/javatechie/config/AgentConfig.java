@@ -1,14 +1,23 @@
 package com.javatechie.config;
 
 import com.javatechie.agents.*;
+import com.javatechie.dto.RefundDecision;
 import com.javatechie.listener.DebugAgentListener;
+import com.javatechie.service.RefundService;
 import com.javatechie.tool.*;
 import dev.langchain4j.agentic.AgenticServices;
 import dev.langchain4j.agentic.supervisor.SupervisorAgent;
 import dev.langchain4j.agentic.supervisor.SupervisorResponseStrategy;
+import dev.langchain4j.agentic.workflow.HumanInTheLoop;
 import dev.langchain4j.model.chat.ChatModel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Configuration
 public class AgentConfig {
@@ -187,6 +196,86 @@ public class AgentConfig {
                 .build();
     }
 
+    @Bean
+    public AgenticServices.AgenticScopeFunction<String> executeRefund(
+            RefundService refundService) {
+
+        return AgenticServices
+                .<String>nonAiAgentBuilder(scope -> {
+
+                    RefundDecision decision =
+                            scope.readState(
+                                    "refundDecision",
+                                    //fallback in case refundDecision is not available
+                                    new RefundDecision(
+                                            false,
+                                            "Refund eligibility unavailable"
+                                    )
+                            );
+
+                    String approval =
+                            scope.readState(
+                                    "humanApproval",
+                                    ""
+                            );
+
+                    if (!decision.eligible()) {
+                        return """
+                            Refund was NOT processed.
+                            Reason: Order is not eligible for refund.
+                            """;
+                    }
+
+                    if (!"APPROVE".equalsIgnoreCase(approval)) {
+                        return """
+                            Refund was NOT processed.
+                            Reason: Human approval was not provided.
+                            """;
+                    }
+
+                    // IMPORTANT:
+                    // Get order ID from OrderAgent output,
+                    // NOT from supervisor-generated request
+                    String orderDetails =
+                            scope.readState(
+                                    "orderDetails",
+                                    ""
+                            );
+
+                    String orderId =
+                            extractOrderId(orderDetails);
+
+                    return refundService
+                            .processRefund(orderId);
+                })
+
+                .name("executeRefund")
+
+                .description("""
+                    Executes the actual refund.
+
+                    Use ONLY after:
+                    1. Refund eligibility is confirmed.
+                    2. Human approval is APPROVE.
+
+                    Uses the order information already retrieved
+                    by OrderAgent to identify the order.
+
+                    Never execute refund without human approval.
+                    """)
+
+                .inputKeys(
+                        String.class, "orderDetails",
+                        RefundDecision.class, "refundDecision",
+                        String.class, "humanApproval"
+                )
+
+                .outputKey("refundExecution")
+                .outputType(String.class)
+
+                .build();
+    }
+
 
     @Bean
     public SupervisorAgent superVisorAgent(
@@ -194,16 +283,41 @@ public class AgentConfig {
             OrderAgent orderAgent,
             RefundAgent refundAgent,
             ResponseAgent responseAgent,
-            ShippingAgent shippingAgent) {
+            ShippingAgent shippingAgent,
+            HumanInTheLoop refundApproval,
+            AgenticServices.AgenticScopeFunction<String> executeRefund) {
 
         return AgenticServices
                 .supervisorBuilder()
                 .chatModel(chatModel)
-                .subAgents(orderAgent,
+                .subAgents(
+                        orderAgent,
                         refundAgent,
-                        responseAgent,
-                        shippingAgent)
+                        shippingAgent,
+                        refundApproval,
+                        executeRefund,
+                        responseAgent
+                )
                 .responseStrategy(SupervisorResponseStrategy.LAST)
                 .build();
+    }
+
+    private static String extractOrderId(String text) {
+
+        Pattern pattern =
+                Pattern.compile(
+                        "ORD-\\d+",
+                        Pattern.CASE_INSENSITIVE
+                );
+
+        Matcher matcher = pattern.matcher(text);
+
+        if (matcher.find()) {
+            return matcher.group().toUpperCase();
+        }
+
+        throw new IllegalArgumentException(
+                "Order ID not found in request"
+        );
     }
 }

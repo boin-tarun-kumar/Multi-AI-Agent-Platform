@@ -1,50 +1,51 @@
 # Multi AI Agent Platform
 
-A Java 21 and Spring Boot multi-agent support system powered by **LangChain4j** (`langchain4j-agentic`). It routes customer queries through a `SupervisorAgent` and specialized sub-agents backed by shared state (`AgenticScope`) and MySQL tool integrations.
+A Java 21 and Spring Boot customer support system built with **LangChain4j** (`langchain4j-agentic`). It coordinates specialized sub-agents under a central `SupervisorAgent`, sharing context through `AgenticScope`, querying MySQL via `@Tool` methods, and pausing high-risk actions for **Human-in-the-Loop (HITL)** approval.
 
 ## Overview
 
-The platform coordinates specialized AI agents under a central supervisor to automate customer service requests:
-1. **Supervisor Orchestration:** Analyzes the user request and dynamically decides which specialized agents to invoke.
-2. **Order Lookup:** Queries customer order records from MySQL.
-3. **Refund Evaluation:** Checks order statuses against stored refund policy rules.
-4. **Shipment Tracking:** Fetches live carrier, tracking number, and transit location updates.
-5. **Response Synthesis:** Combines shared context into a single clear customer answer.
-
+The platform automates multi-step support workflows with built-in human oversight:
+1. **Supervisor Routing:** Inspects incoming user prompts and delegates tasks dynamically.
+2. **Order Lookup:** Retrieves customer order records from MySQL.
+3. **Refund Policy Check:** Evaluates eligibility against stored policy rules.
+4. **Shipment Tracking:** Fetches live carrier, tracking ID, and hub location updates.
+5. **Human-in-the-Loop (HITL) Governance:** Pauses execution for manual approval on high-value refunds, policy exceptions, or ambiguous escalations before resuming.
+6. **Response Synthesis:** Compiles shared context into a clear customer reply.
 
 ---
 
 ## 🏗️ Architecture
 
-The system operates in two layers: the core **Agent-Tool Execution Loop** and the **Supervisor-Driven Multi-Agent Architecture**.
+The platform combines a core **Agent-Tool Execution Loop** with **Supervisor-Driven Orchestration** and **Human-in-the-Loop** checkpoints.
 
 <img width="1672" height="941" alt="Modern AI Agent Architecture Flowchart" src="https://github.com/user-attachments/assets/b600f1a5-3b27-4e5b-b427-e5ff60656526" />
 
-
 <img width="1672" height="941" alt="LangChain4j Multi-Agent Workflow Diagram" src="https://github.com/user-attachments/assets/bb4871b2-91e0-4ceb-9427-67db41f64058" />
 
+<img width="1937" height="812" alt="AgenticScope Refund Workflow Infographic" src="https://github.com/user-attachments/assets/4de57057-9b28-470f-90c2-fbae4cfe2bed" />
 
-### 1. Core Agent-Tool Execution Flow
-* **Application & Agent:** Receives the user prompt and passes it to LangChain4j.
-* **LangChain4j & LLM:** Bundles the prompt with available **Tool Definitions** and sends them to the Large Language Model (LLM).
-* **Tool Execution:** When the LLM decides an action is needed, it issues a **Tool Request**. The system executes the underlying business logic/database query and returns the result to the LLM to formulate a response.
+### 1. Core Agent-Tool Execution Loop
+* **Application & Agent:** Accepts the user prompt and passes it into LangChain4j.
+* **LangChain4j & LLM:** Sends the prompt alongside `@Tool` schemas to the model.
+* **Tool Execution & Approval:** Executes database queries or pauses for human sign-off when a guarded tool requires approval, then returns the outcome to the model.
 
-### 2. Supervisor Orchestration & Shared State (`AgenticScope`)
-Instead of relying on a rigid sequential workflow, **`SupervisorAgent`** acts as an intelligent planner that inspects the incoming request and invokes only the required sub-agents. All agents communicate and share context through a centralized state container called **`AgenticScope`**, which tracks:
-* `request`: The initial user prompt.
-* `orderDetails`: Order data fetched from the `orders` table in MySQL.
-* `refundDecision`: The eligibility outcome evaluated from `refund_policy`.
-* `shippingDetails`: Carrier, tracking number, hub location, and estimated delivery fetched from `shipment_tracking`.
-* `finalResponse`: The formatted message returned to the user.
+### 2. Supervisor Orchestration, `AgenticScope` & Human-in-the-Loop
+`SupervisorAgent` dynamically plans which sub-agents to run while reading and updating shared keys inside **`AgenticScope`**:
+* `request`: Initial customer prompt.
+* `orderDetails`: Order record queried from `orders`.
+* `refundDecision`: Policy evaluation result from `refund_policy`.
+* `shippingDetails`: Carrier, tracking number, hub location, and delivery estimate from `shipment_tracking`.
+* `humanApprovalStatus`: Reviewer decision (`PENDING`, `APPROVED`, or `REJECTED`) and reviewer notes for escalated actions.
+* `finalResponse`: Final message returned to the user.
 
 #### Execution Steps:
-1. **User Prompt:** The user submits a query to `/api/ai-support/supervisor`, which stores `request` in `AgenticScope`.
-2. **SupervisorAgent (`SupervisorPlanner`):** Evaluates the intent of `request` and dynamically routes tasks to the relevant sub-agents (`OrderAgent`, `RefundAgent`, `ShippingAgent`, `ResponseAgent`).
-3. **OrderAgent:** Invokes **`OrderTools`** to query the MySQL `orders` table and saves `orderDetails` into `AgenticScope`.
-4. **RefundAgent:** Reads `orderDetails` from `AgenticScope`, invokes **`RefundTools`** to check the `refund_policy` table, and saves `refundDecision`.
-5. **ShippingAgent:** Invokes **`ShippingTools`** to query the `shipment_tracking` table for live transit details and saves `shippingDetails`.
-6. **ResponseAgent:** Reads the accumulated context (`request`, `orderDetails`, `refundDecision`, `shippingDetails`) from `AgenticScope`, crafts `finalResponse`, and returns it to the user.
-
+1. **User Prompt:** A query arrives at `/api/ai-support/supervisor` and initializes `request` in `AgenticScope`.
+2. **Supervisor Planning:** `SupervisorAgent` analyzes intent and invokes only the required sub-agents.
+3. **Order Lookup (`OrderAgent`):** Calls `OrderTools` to read `orders` in MySQL and stores `orderDetails`.
+4. **Refund Check (`RefundAgent`):** Calls `RefundTools` against `refund_policy` and writes `refundDecision`.
+5. **Shipment Tracking (`ShippingAgent`):** Calls `ShippingTools` against `shipment_tracking` and writes `shippingDetails`.
+6. **Human-in-the-Loop Checkpoint:** When a refund exceeds threshold limits, hits an exception rule, or triggers `@Tool(requiresApproval = true)`, execution suspends and awaits human review; once approved or rejected, `humanApprovalStatus` updates in `AgenticScope` and the workflow resumes.
+7. **Response Generation (`ResponseAgent`):** Combines all accumulated state keys—including any human reviewer outcome—into `finalResponse`.
 
 ---
 
@@ -52,9 +53,9 @@ Instead of relying on a rigid sequential workflow, **`SupervisorAgent`** acts as
 
 * **Language:** Java 21
 * **Framework:** Spring Boot & Spring Data JPA
-* **AI Framework:** [LangChain4j](https://github.com)
-* **Database:** MySQL (Order data) & Refund Policy DB
-* **Architecture Pattern:** Multi-Agent System with Shared State (`AgenticScope`)
+* **AI Framework:** [LangChain4j](https://github.com) (`langchain4j-open-ai`, `langchain4j-agentic`)
+* **Database:** MySQL 8 (`orders`, `refund_policy`, `shipment_tracking`)
+* **Governance & Patterns:** `SupervisorAgent`, `AgenticScope` shared state, and Human-in-the-Loop (`requiresApproval` / approval callbacks)
 
 ---
 
@@ -62,32 +63,13 @@ Instead of relying on a rigid sequential workflow, **`SupervisorAgent`** acts as
 
 ### Prerequisites
 * JDK 21 or higher
-* Maven or Gradle
-* MySQL Server running locally or remotely
-* An API key for your LLM provider (e.g., OpenAI, Gemini, Ollama)
+* Maven
+* Running MySQL Server (`agentic` database)
+* API key for an OpenAI-compatible provider (e.g., Groq, OpenAI, Gemini, or local Ollama)
 
 ### Setup & Installation
 
 1. **Clone the repository**
    ```bash
    git clone https://github.com
-   cd langchain4j-multi-agent-refund
-   ```
-
-2. **Configure Environment Variables**
-   Set your LLM API key and database credentials:
-   ```bash
-   export LLM_API_KEY="your-api-key"
-   export DB_URL="jdbc:mysql://localhost:3306/orders_db"
-   export DB_USER="root"
-   export DB_PASSWORD="your-password"
-   ```
-
-3. **Build and Run**
-   ```bash
-   mvn clean install
-   mvn spring-boot:run # Or run your main application class
-   ```
-
----
-
+   cd Multi-AI-Agent-Platform
