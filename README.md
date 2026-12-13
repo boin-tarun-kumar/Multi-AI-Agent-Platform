@@ -1,6 +1,6 @@
 # Multi AI Agent Platform
 
-A Java 21 and Spring Boot customer support system built with **LangChain4j** (`langchain4j-agentic`). It coordinates specialized sub-agents under a central `SupervisorAgent`, sharing context through `AgenticScope`, querying MySQL via `@Tool` methods, and pausing high-risk actions for **Human-in-the-Loop (HITL)** approval.
+A Java 25 and Spring Boot customer support system built with **LangChain4j** (`langchain4j-agentic`). It coordinates specialized sub-agents under a central `SupervisorAgent`, sharing context through `AgenticScope`, querying MySQL via `@Tool` methods, and pausing high-risk actions for **Human-in-the-Loop (HITL)** approval.
 
 ## Overview
 
@@ -51,7 +51,7 @@ The platform combines a core **Agent-Tool Execution Loop** with **Supervisor-Dri
 
 ## 🛠️ Tech Stack
 
-* **Language:** Java 21
+* **Language:** Java 25
 * **Framework:** Spring Boot & Spring Data JPA
 * **AI Framework:** [LangChain4j](https://github.com) (`langchain4j-open-ai`, `langchain4j-agentic`)
 * **Database:** MySQL 8 (`orders`, `refund_policy`, `shipment_tracking`)
@@ -62,7 +62,7 @@ The platform combines a core **Agent-Tool Execution Loop** with **Supervisor-Dri
 ## 🚀 Getting Started
 
 ### Prerequisites
-* JDK 21 or higher
+* JDK 25 or higher
 * Maven
 * Running MySQL Server (`agentic` database)
 * API key for an OpenAI-compatible provider (e.g., Groq, OpenAI, Gemini, or local Ollama)
