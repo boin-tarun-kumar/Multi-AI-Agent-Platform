@@ -10,9 +10,6 @@ public interface ShippingAgent {
             Customer request:
             {{request}}
 
-            Order details:
-            {{orderDetails}}
-
             Extract the order ID and use the shipping tool
             to get current shipment information.
 
@@ -28,7 +25,6 @@ public interface ShippingAgent {
             outputKey = "shippingDetails"
     )
     String checkShipping(
-            @V("request") String request,
-            @V("orderDetails") String orderDetails
+            @V("request") String request
     );
 }
