@@ -20,9 +20,14 @@ public class ShippingTools {
         ShipmentTracking tracking =
                 shippingService.getTracking(orderId);
 
+        Thread thread = Thread.currentThread();
+
         System.out.println(
-                "\n>>> SHIPPING TOOL CALLED -> "
-                        + orderId
+                        "Thread ID:" + thread.threadId()
+                                        + "Virtual: " +thread.isVirtual()
+                                        + "Name: " +thread.getName()
+                                        + "SHIPPING TOOL CALLED -> "
+                                        + orderId 
         );
 
         return """
