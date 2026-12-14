@@ -16,7 +16,15 @@ public class OrderTools {
 
     @Tool("Get the current status and delivery information for an order")
     public OrderEntity getOrderStatus(String orderId) {
-        System.out.println("TOOL CALLED -> getOrderStatus(" + orderId + ")");
+        Thread thread = Thread.currentThread();
+
+        System.out.println(
+                        "Thread ID:" + thread.threadId()
+                                        + "Virtual: " +thread.isVirtual()
+                                        + "Name: " +thread.getName()
+                                        + "ORDER TOOL CALLED -> "
+                                        + orderId 
+        );
         return orderService.getOrderStatus(orderId);
     }
 
