@@ -13,7 +13,7 @@ public class ShipmentTracking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "order_id", nullable = false)
+    @Column(name = "order_id", unique = true, nullable = false)
     private String orderId;
 
     private String carrier;
